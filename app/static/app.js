@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
 const COLORS = { cogs: 'var(--cogs)', commission: 'var(--commission)', logistics: 'var(--logistics)',
-  ads: 'var(--ads)', other: 'var(--other)', profit: 'var(--profit)' };
+  ads: 'var(--ads)', other: 'var(--other)', profit: 'var(--profit-bar)' };
 const NAMES = { cogs: 'Себестоимость', commission: 'Комиссия', logistics: 'Логистика', ads: 'Реклама',
   other: 'Прочее', profit: 'Прибыль' };
 const EXP_NAMES = { commission: 'Комиссия', logistics: 'Логистика', ads: 'Реклама' };
@@ -15,7 +15,7 @@ const money = (v) => (v ?? 0).toLocaleString('ru-RU', { maximumFractionDigits: 2
 const pct = (v) => (v ?? 0).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
 const d = (iso) => iso ? iso.split('-').reverse().join('.') : '';
 const sign = (v) => v < 0 ? 'neg' : 'pos';
-const mpTag = (name) => `<span class="tag ${name === 'Ozon' ? 'ozon' : 'wb'}">${name}</span>`;
+const mpTag = (name) => `<span class="tag">${name}</span>`;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 async function api(path, opts = {}) {
@@ -83,13 +83,12 @@ function renderSummary() {
   ];
   $('#kpis').innerHTML = cards.map((c) => `
     <div class="kpi ${c.main ? 'main' : ''} ${c.main && k.profit < 0 ? 'neg' : ''}" data-kpi="${c.id}">
-      <span class="more">из чего сложилось →</span>
       <div class="label">${c.label}</div><div class="value">${c.value}</div><div class="sub">${c.sub}</div>
     </div>`).join('');
   $$('.kpi[data-kpi]').forEach((el) => el.onclick = () => drillKpi(el.dataset.kpi));
 
   $('#insights').innerHTML = state.data.insights.map((s) => `<li>${esc(s)}</li>`).join('');
-  $('#split-total').innerHTML = splitBar(k, true);
+  $('#split-total').innerHTML = splitBar(k);
   $('#legend').innerHTML = Object.keys(NAMES).filter((x) => x !== 'other' || k.other)
     .map((x) => `<div class="leg-row"><span><i style="background:${COLORS[x]}"></i>${NAMES[x]}</span>
       <b class="${x === 'profit' ? sign(k.profit) : ''}">${money(k[x])}</b>
@@ -107,23 +106,23 @@ function renderSummary() {
 
   // теплокарта расходов: площадка × товар × статья
   const lines = state.data.matrix;
-  const max = Math.max(1, ...lines.flatMap((l) => [l.commission, l.logistics, l.ads]));
-  const heat = (v) => `<span style="display:inline-block;min-width:80px;padding:3px 8px;border-radius:6px;background:rgba(245,158,11,${0.08 + 0.6 * v / max})">${money(v)}</span>`;
+  const mx = (key) => Math.max(...lines.map((l) => l[key]));
+  const heat = (key) => (r) => `<span class="${lines.length > 1 && r[key] === mx(key) && r[key] > 0 ? 'cell-max' : ''}">${money(r[key])}</span>`;
   $('#expense-heat').innerHTML = table([
     { t: 'Площадка', f: (r) => mpTag(r.marketplace) }, { t: 'Товар', k: 'product' },
-    { t: 'Комиссия', n: 1, f: (r) => heat(r.commission) }, { t: 'Логистика', n: 1, f: (r) => heat(r.logistics) },
-    { t: 'Реклама', n: 1, f: (r) => heat(r.ads) }, { t: 'Всего', n: 1, f: (r) => money(r.expenses) },
+    { t: 'Комиссия', n: 1, f: heat('commission') }, { t: 'Логистика', n: 1, f: heat('logistics') },
+    { t: 'Реклама', n: 1, f: heat('ads') }, { t: 'Всего', n: 1, f: heat('expenses') },
     { t: '% от выручки', n: 1, f: (r) => r.revenue ? pct(100 * r.expenses / r.revenue) : '-' },
   ], [...lines].sort((a, b) => b.expenses - a.expenses));
 }
 
-function splitBar(r, labels = false) {
+function splitBar(r) {
   if (!r.revenue) return '<div class="split"></div>';
   const parts = ['cogs', 'commission', 'logistics', 'ads', 'other', 'profit'];
   return `<div class="split">${parts.map((p) => {
     const v = Math.max(0, r[p]); const w = 100 * v / r.revenue;
     if (w <= 0) return '';
-    return `<div style="width:${w}%;background:${COLORS[p]}" title="${NAMES[p]}: ${money(r[p])} (${pct(w)})">${labels && w > 7 ? Math.round(w) + ' ₽' : ''}</div>`;
+    return `<div style="width:${w}%;background:${COLORS[p]}" title="${NAMES[p]}: ${money(r[p])} (${pct(w)})"></div>`;
   }).join('')}</div>`;
 }
 
@@ -225,7 +224,7 @@ async function openSalesDrawer(title, filter, focus) {
 function saleCard(x) {
   const lots = x.allocations.map((a) => `${a.qty} шт. × ${money(a.unit_cost)} (${a.lot_kind === 'return' ? 'возврат' : 'партия'} от ${d(a.lot_date)})`).join(' + ');
   const exps = x.expense_items.map((e) => `${EXP_NAMES[e.type] || e.type} ${money(e.amount)}`).join(', ') || 'нет';
-  return `<div class="card" style="box-shadow:none;border:1px solid var(--line)">
+  return `<div class="sale-card">
     <b>Продажа #${x.id}</b> · ${d(x.date)} · ${mpTag(x.marketplace)} · ${esc(x.product)} · ${x.qty} шт. × ${money(x.unit_price)}
     ${x.external_id ? `<span class="tag api" title="Загружено из API площадки">${esc(x.external_id)}</span>` : ''}
     <div class="formula">${'Выручка'.padEnd(14)}${money(x.revenue)}
@@ -245,7 +244,7 @@ async function renderOps() {
     { t: 'Выручка', n: 1, f: (r) => money(r.revenue) }, { t: 'Себест. FIFO', n: 1, f: (r) => money(r.cogs) },
     { t: 'Расходы', n: 1, f: (r) => money(r.expenses) },
     { t: 'Прибыль', n: 1, f: (r) => `<span class="${sign(r.profit)}">${money(r.profit)}</span>` },
-    { t: 'Источник', f: (r) => r.source === 'api' ? '<span class="tag api">API</span>' : '<span class="tag">вручную</span>' },
+    { t: 'Источник', f: (r) => r.source === 'api' ? '<span class="tag api">API</span>' : '<span class="tag manual">вручную</span>' },
     { t: '', f: (r) => del('sales', r.id) },
   ], sales, { click: true });
   $$('#ops-sales tr.click').forEach((tr) => tr.onclick = (e) => {

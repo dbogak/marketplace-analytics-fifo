@@ -9,11 +9,8 @@
 <body>
 <header class="top">
   <div class="brand">
-    <span class="logo">E</span>
-    <div>
-      <div class="brand-name">EXPIM</div>
-      <div class="brand-sub">Управленческая аналитика · Ozon + Wildberries</div>
-    </div>
+    <div class="brand-name">EXPIM</div>
+    <div class="brand-sub">Управленческая аналитика · Ozon, Wildberries</div>
   </div>
   <div class="period">
     <label>с <input type="date" id="from"></label>
@@ -45,27 +42,27 @@
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card">
-        <h3>Главное за период</h3>
+        <h3>Итоги периода</h3>
         <ul class="insights" id="insights"></ul>
       </div>
       <div class="card">
-        <h3>Куда уходят деньги <span class="hint">из 100 ₽ выручки</span></h3>
+        <h3>Структура выручки <span class="hint">куда уходит каждый рубль</span></h3>
         <div id="split-total"></div>
         <div class="legend" id="legend"></div>
       </div>
     </div>
     <div class="grid2">
       <div class="card">
-        <h3>Товары <span class="hint">по прибыли, клик - детализация</span></h3>
+        <h3>Товары <span class="hint">по прибыли · клик открывает расчёт</span></h3>
         <div id="by-product"></div>
       </div>
       <div class="card">
-        <h3>Площадки <span class="hint">по прибыли, клик - детализация</span></h3>
+        <h3>Площадки <span class="hint">по прибыли · клик открывает расчёт</span></h3>
         <div id="by-mp"></div>
       </div>
     </div>
     <div class="card">
-      <h3>Где самые высокие расходы <span class="hint">₽, чем темнее - тем больше</span></h3>
+      <h3>Расходы площадок <span class="hint">по товарам, максимум в столбце выделен</span></h3>
       <div id="expense-heat"></div>
     </div>
   </section>
@@ -73,7 +70,7 @@
   <!-- МАТРИЦА -->
   <section id="tab-matrix" class="tab-body hidden">
     <div class="card">
-      <h3>Товар × площадка <span class="hint">клик по строке - из каких продаж сложилось</span></h3>
+      <h3>Товар × площадка <span class="hint">клик по строке открывает расчёт</span></h3>
       <div id="matrix"></div>
     </div>
   </section>
@@ -90,7 +87,7 @@
   <!-- ОПЕРАЦИИ -->
   <section id="tab-ops" class="tab-body hidden">
     <div class="card">
-      <h3>Продажи <span class="hint">клик по строке - расчёт себестоимости по партиям</span></h3>
+      <h3>Продажи <span class="hint">клик по строке - себестоимость по партиям</span></h3>
       <div id="ops-sales"></div>
     </div>
     <div class="grid2">
