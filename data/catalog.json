@@ -1,0 +1,10 @@
+{
+  "marketplaces": [
+    {"code": "ozon", "name": "Ozon"},
+    {"code": "wb", "name": "Wildberries"}
+  ],
+  "products": [
+    {"sku": "A-001", "name": "Товар А", "ids": {"ozon": "1745230001", "wb": "245001771"}},
+    {"sku": "B-001", "name": "Товар Б", "ids": {"ozon": "1745230002", "wb": "245001772"}}
+  ]
+}

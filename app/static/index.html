@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXPIM · Управленческая аналитика</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">E</span>
+    <div>
+      <div class="brand-name">EXPIM</div>
+      <div class="brand-sub">Управленческая аналитика · Ozon + Wildberries</div>
+    </div>
+  </div>
+  <div class="period">
+    <label>с <input type="date" id="from"></label>
+    <label>по <input type="date" id="to"></label>
+    <div class="presets">
+      <button data-preset="all">Весь период</button>
+      <button data-preset="month">Этот месяц</button>
+      <button data-preset="week">7 дней</button>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" data-form="receipt">+ Поступление</button>
+    <button class="btn" data-form="sale">+ Продажа</button>
+    <button class="btn ghost" data-form="return">+ Возврат</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="summary">Сводка</button>
+  <button class="tab" data-tab="matrix">Товары и площадки</button>
+  <button class="tab" data-tab="stock">Остатки</button>
+  <button class="tab" data-tab="ops">Операции</button>
+  <button class="tab" data-tab="integrations">Интеграции</button>
+</nav>
+
+<main>
+  <!-- СВОДКА -->
+  <section id="tab-summary" class="tab-body">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Главное за период</h3>
+        <ul class="insights" id="insights"></ul>
+      </div>
+      <div class="card">
+        <h3>Куда уходят деньги <span class="hint">из 100 ₽ выручки</span></h3>
+        <div id="split-total"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Товары <span class="hint">по прибыли, клик - детализация</span></h3>
+        <div id="by-product"></div>
+      </div>
+      <div class="card">
+        <h3>Площадки <span class="hint">по прибыли, клик - детализация</span></h3>
+        <div id="by-mp"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Где самые высокие расходы <span class="hint">₽, чем темнее - тем больше</span></h3>
+      <div id="expense-heat"></div>
+    </div>
+  </section>
+
+  <!-- МАТРИЦА -->
+  <section id="tab-matrix" class="tab-body hidden">
+    <div class="card">
+      <h3>Товар × площадка <span class="hint">клик по строке - из каких продаж сложилось</span></h3>
+      <div id="matrix"></div>
+    </div>
+  </section>
+
+  <!-- ОСТАТКИ -->
+  <section id="tab-stock" class="tab-body hidden">
+    <div class="kpis small" id="stock-kpis"></div>
+    <div class="card">
+      <h3>Партии на складе <span class="hint">на конец периода, оценка по FIFO</span></h3>
+      <div id="stock-lots"></div>
+    </div>
+  </section>
+
+  <!-- ОПЕРАЦИИ -->
+  <section id="tab-ops" class="tab-body hidden">
+    <div class="card">
+      <h3>Продажи <span class="hint">клик по строке - расчёт себестоимости по партиям</span></h3>
+      <div id="ops-sales"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Поступления</h3>
+        <div id="ops-receipts"></div>
+      </div>
+      <div class="card">
+        <h3>Возвраты</h3>
+        <div id="ops-returns"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Расходы площадок</h3>
+      <div id="ops-expenses"></div>
+    </div>
+  </section>
+
+  <!-- ИНТЕГРАЦИИ -->
+  <section id="tab-integrations" class="tab-body hidden">
+    <div class="card">
+      <h3>Загрузка из маркетплейсов</h3>
+      <p class="muted">Реальные кабинеты не подключены: кнопки загружают имитацию ответов API из
+        <code>data/mock_ozon_api.json</code> и <code>data/mock_wb_api.json</code>.
+        Загрузка идемпотентная: нажмите несколько раз - дублей не будет, изменённые строки обновятся.</p>
+      <div class="row-btns">
+        <button class="btn" data-import="ozon">Загрузить Ozon</button>
+        <button class="btn" data-import="wb">Загрузить Wildberries</button>
+        <button class="btn danger" id="reset">Сбросить к данным из задания</button>
+      </div>
+      <div id="import-result"></div>
+    </div>
+    <div class="card">
+      <h3>Журнал загрузок</h3>
+      <div id="imports"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Боковая панель детализации -->
+<aside id="drawer" class="drawer hidden">
+  <div class="drawer-head">
+    <h3 id="drawer-title"></h3>
+    <button class="x" id="drawer-close">×</button>
+  </div>
+  <div id="drawer-body"></div>
+</aside>
+<div id="shade" class="shade hidden"></div>
+
+<!-- Форма добавления -->
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <h3 id="dlg-title"></h3>
+    <div id="dlg-fields"></div>
+    <div class="dlg-err" id="dlg-err"></div>
+    <div class="dlg-btns">
+      <button value="cancel" class="btn ghost" formnovalidate>Отмена</button>
+      <button value="ok" class="btn" id="dlg-ok">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

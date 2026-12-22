@@ -1,0 +1,19 @@
+{
+  "_comment": "Имитация ответа Ozon Seller API (упрощённо): отправления и начисления по ним. Товар определяется по sku площадки.",
+  "result": {
+    "operations": [
+      {
+        "posting_number": "0118-2512-0001-1",
+        "operation_date": "2026-12-05",
+        "items": [{"sku": "1745230001", "quantity": 2, "price": 1500}],
+        "services": {"sale_commission": 300, "logistics": 100, "marketing": 150}
+      },
+      {
+        "posting_number": "0118-2512-0002-1",
+        "operation_date": "2026-12-07",
+        "items": [{"sku": "1745230002", "quantity": 2, "price": 1200}],
+        "services": {"sale_commission": 240, "logistics": 120, "marketing": 80}
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_comment": "Имитация отчёта о реализации Wildberries (упрощённо). Товар определяется по nmId.",
+  "data": [
+    {
+      "srid": "wb-6f1c2a9e",
+      "sale_dt": "2026-12-06",
+      "doc_type_name": "Продажа",
+      "nm_id": 245001771,
+      "quantity": 1,
+      "retail_price_withdisc_rub": 1500,
+      "commission_rub": 150,
+      "delivery_rub": 50,
+      "ads_rub": 100
+    }
+  ]
+}
